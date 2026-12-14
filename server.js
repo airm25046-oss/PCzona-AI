@@ -1,25 +1,39 @@
 
 const express = require("express");
 const multer = require("multer");
+const cors = require("cors");
 
 const app = express();
-const upload = multer({ storage: multer.memoryStorage() });
 
-app.use(express.static("."));
+app.use(cors({
+  origin: [
+    "https://airm25046-oss.github.io",
+    "https://pczona-ai.onrender.com"
+  ]
+}));
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 }
+});
 
 app.post("/api/chat", upload.single("image"), async (req, res) => {
   try {
-    const message = req.body.message || "";
-    const image = req.file;
+    if (!process.env.OPENAI_API_KEY) {
+      return res.status(500).json({reply:"AI API kaliti ulanmagan."});
+    }
 
-    const content = [{ type: "text", text: message }];
+    const content = [{
+      type: "text",
+      text: req.body.message || "Bu rasmni tasvirlab ber."
+    }];
 
-    if (image) {
-      const base64 = image.buffer.toString("base64");
+    if (req.file) {
+      const base64 = req.file.buffer.toString("base64");
       content.push({
         type: "image_url",
         image_url: {
-          url: `data:${image.mimetype};base64,${base64}`
+          url: `data:${req.file.mimetype};base64,${base64}`
         }
       });
     }
@@ -34,23 +48,29 @@ app.post("/api/chat", upload.single("image"), async (req, res) => {
         },
         body: JSON.stringify({
           model: "gpt-4o-mini",
-          messages: [{ role: "user", content }]
+          messages: [
+            {
+              role: "system",
+              content: "Sen PCzona AI yordamchisisan. O'zbek tilida aniq, foydali va do'stona javob ber."
+            },
+            { role: "user", content }
+          ]
         })
       }
     );
 
-    const result = await response.json();
+    const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(result.error?.message || "AI xatosi");
+      throw new Error(data.error?.message || "AI xatosi");
     }
 
     res.json({
-      reply: result.choices[0].message.content
+      reply: data.choices[0].message.content
     });
 
   } catch (error) {
-    res.status(500).json({ reply: error.message });
+    res.status(500).json({reply: "Xatolik: " + error.message});
   }
 });
 
