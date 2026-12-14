@@ -8,10 +8,12 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0b1020;color:white;font-family:Arial}
+button{cursor:pointer}
+a{color:#62a5ff}
 .app{display:flex;height:100vh}
 .sidebar{width:250px;background:#111827;padding:20px;border-right:1px solid #293449}
 .logo{font-size:25px;font-weight:bold;color:#62a5ff;margin-bottom:30px}
-.new{width:100%;padding:13px;background:#25334c;color:white;border:1px solid #40516b;border-radius:12px;cursor:pointer}
+.new{width:100%;padding:13px;background:#25334c;color:white;border:1px solid #40516b;border-radius:12px}
 .sideinfo{margin-top:30px;color:#9caac0;font-size:13px;line-height:2}
 .main{flex:1;display:flex;flex-direction:column;min-width:0}
 header{padding:18px 24px;border-bottom:1px solid #293449;font-size:19px;font-weight:bold}
@@ -21,20 +23,40 @@ header span{color:#62a5ff}
 .welcome h1{font-size:34px}
 .welcome p{color:#9caac0}
 .message{padding:15px 18px;border-radius:15px;margin:14px 0;line-height:1.6;white-space:pre-wrap}
-.user{background:#243b60;margin-left:12%;margin-right:0}
+.user{background:#243b60;margin-left:12%}
 .bot{background:#182235;margin-right:12%}
 .input-area{padding:15px;max-width:900px;width:100%;margin:auto}
 .preview img{max-width:120px;max-height:100px;border-radius:10px;margin:5px}
 .inputbox{display:flex;gap:9px;background:#182235;border:1px solid #394861;border-radius:17px;padding:10px}
 textarea{flex:1;background:transparent;color:white;border:0;outline:0;resize:none;font-size:16px;padding:10px;min-width:0}
-button{cursor:pointer}
 .action{background:#293c59;color:white;border:0;border-radius:12px;padding:12px}
 .send{background:#438bff;color:white;border:0;border-radius:12px;padding:12px 18px}
 small{display:block;text-align:center;color:#718096;margin-top:10px}
+.gate{position:fixed;inset:0;background:#0b1020;z-index:10;display:flex;align-items:center;justify-content:center;padding:18px}
+.gatebox{background:#182235;border:1px solid #394861;border-radius:20px;padding:25px;max-width:420px;width:100%;text-align:center}
+.channel{display:block;background:#25334c;padding:14px;margin:12px 0;border-radius:12px;text-decoration:none;color:white}
+.check{width:100%;background:#438bff;color:white;padding:14px;border:0;border-radius:12px;font-size:16px}
+.status{color:#ffcc70;font-size:13px;margin-top:12px}
 @media(max-width:600px){.sidebar{width:65px;padding:10px}.logo{font-size:12px;writing-mode:vertical-rl}.sideinfo{display:none}.new{font-size:11px;padding:8px}.chat{padding:12px}.welcome h1{font-size:25px}}
 </style>
 </head>
 <body>
+
+<div class="gate" id="gate">
+ <div class="gatebox">
+  <h1 style="color:#62a5ff">✦ PCzona AI</h1>
+  <h2>Obuna bo‘ling!</h2>
+  <p>Chatbotdan foydalanish uchun kanallarimizga tashrif buyuring.</p>
+
+  <a class="channel" href="https://t.me/pczona_off" target="_blank">✈️ Telegram kanal</a>
+  <a class="channel" href="https://www.youtube.com/@PCzona_off" target="_blank">▶️ YouTube kanal</a>
+  <a class="channel" href="https://www.instagram.com/pczona_off" target="_blank">📷 Instagram sahifa</a>
+
+  <button class="check" onclick="checkSubscription()">Obunani tekshirish</button>
+  <div class="status" id="status">Telegram obunasi tekshiriladi. YouTube va Instagram obunasi avtomatik tasdiqlanmaydi.</div>
+ </div>
+</div>
+
 <div class="app">
 <aside class="sidebar">
 <div class="logo">✦ PCzona AI</div>
@@ -44,11 +66,12 @@ PCzona AI v1.0<br>
 🤖 Aqlli yordamchi<br>
 🖼️ Rasm yuborish<br>
 🎙️ Ovozli suhbat<br><br>
-<a href="https://t.me/pczona_off" style="color:#62a5ff">Telegram</a><br>
-<a href="https://instagram.com/pczona_off" style="color:#62a5ff">Instagram</a><br>
-<a href="https://youtube.com/@PCzona_off" style="color:#62a5ff">YouTube</a>
+<a href="https://t.me/pczona_off">Telegram</a><br>
+<a href="https://instagram.com/pczona_off">Instagram</a><br>
+<a href="https://youtube.com/@PCzona_off">YouTube</a>
 </div>
 </aside>
+
 <main class="main">
 <header>✦ <span>PCzona</span> AI</header>
 <div class="chat" id="chat">
@@ -57,93 +80,118 @@ PCzona AI v1.0<br>
 <p>Men PCzona AI. Sizga qanday yordam beray?</p>
 </div>
 </div>
+
 <div class="input-area">
 <div class="preview" id="preview"></div>
 <div class="inputbox">
-<label class="action" title="Rasm yuborish">🖼️
+<label class="action">🖼️
 <input id="image" type="file" accept="image/*" hidden onchange="showImage()">
 </label>
 <button class="action" onclick="voice()">🎙️</button>
 <textarea id="msg" rows="1" placeholder="PCzona AI ga xabar yozing..."></textarea>
 <button class="send" onclick="send()">➤</button>
 </div>
-<small>PCzona AI xato qilishi mumkin. Muhim ma'lumotlarni tekshiring.</small>
+<small>PCzona AI xato qilishi mumkin.</small>
 </div>
 </main>
 </div>
+
 <script>
 let selectedImage=null;
 
+async function checkSubscription(){
+ const status=document.getElementById("status");
+ status.textContent="Tekshirilmoqda...";
+
+ try{
+  const userId=new URLSearchParams(location.search).get("userId");
+
+  if(!userId){
+   status.textContent="Telegram orqali kirish va foydalanuvchi ID kerak. Oddiy sayt orqali tekshirib bo‘lmaydi.";
+   return;
+  }
+
+  const response=await fetch("/api/check-subscription?userId="+encodeURIComponent(userId));
+  const data=await response.json();
+
+  if(data.subscribed){
+   document.getElementById("gate").style.display="none";
+   status.textContent="Obuna tasdiqlandi!";
+  }else{
+   status.textContent=data.error||"Telegram kanaliga obuna bo‘ling!";
+  }
+ }catch(e){
+  status.textContent="Server bilan bog‘lanishda xatolik.";
+ }
+}
+
 function addMessage(text,type){
- document.getElementById('welcome')?.remove();
- const d=document.createElement('div');
- d.className='message '+type;
+ document.getElementById("welcome")?.remove();
+ const d=document.createElement("div");
+ d.className="message "+type;
  d.textContent=text;
- document.getElementById('chat').appendChild(d);
- document.getElementById('chat').scrollTop=999999;
+ document.getElementById("chat").appendChild(d);
+ document.getElementById("chat").scrollTop=999999;
 }
 
 function showImage(){
- const f=document.getElementById('image').files[0];
+ const f=document.getElementById("image").files[0];
  if(!f)return;
- if(f.size>5*1024*1024){alert('Rasm 5 MB dan kichik bo‘lsin');return;}
+ if(f.size>5*1024*1024){alert("Rasm 5 MB dan kichik bo‘lsin");return;}
  selectedImage=f;
- document.getElementById('preview').innerHTML='';
- const img=document.createElement('img');
+ document.getElementById("preview").innerHTML="";
+ const img=document.createElement("img");
  img.src=URL.createObjectURL(f);
- document.getElementById('preview').appendChild(img);
+ document.getElementById("preview").appendChild(img);
 }
 
 async function send(){
- const input=document.getElementById('msg');
+ const input=document.getElementById("msg");
  const text=input.value.trim();
  if(!text&&!selectedImage)return;
- addMessage(text||'Rasm yuborildi','user');
- input.value='';
+
+ addMessage(text||"Rasm yuborildi","user");
+ input.value="";
  const image=selectedImage;
  selectedImage=null;
- document.getElementById('preview').innerHTML='';
- document.getElementById('image').value='';
+ document.getElementById("preview").innerHTML="";
+ document.getElementById("image").value="";
 
- addMessage('Javob tayyorlanmoqda...','bot');
- const chat=document.getElementById('chat');
- const loading=chat.lastChild;
+ addMessage("Javob tayyorlanmoqda...","bot");
+ const loading=document.getElementById("chat").lastChild;
 
  try{
-   const data=new FormData();
-   data.append('message',text);
-   if(image)data.append('image',image);
+  const data=new FormData();
+  data.append("message",text);
+  if(image)data.append("image",image);
 
-   const response=await fetch('/api/chat',{
-     method:'POST',
-     body:data
-   });
-   if(!response.ok)throw new Error('Server hali ulanmagan');
-   const result=await response.json();
-   loading.textContent=result.reply||'Javob olinmadi';
+  const response=await fetch("/api/chat",{method:"POST",body:data});
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.reply||"Server xatosi");
+  loading.textContent=result.reply||"Javob olinmadi";
  }catch(e){
-   loading.textContent='PCzona AI serveri hali ulanmagan. Keyingi bosqichda haqiqiy sun’iy intellektni ulaymiz! 🤖';
+  loading.textContent="Xatolik: "+e.message;
  }
 }
 
 function newChat(){
- document.getElementById('chat').innerHTML=
+ document.getElementById("chat").innerHTML=
  '<div class="welcome" id="welcome"><h1>Salom! 👋</h1><p>Men PCzona AI. Sizga qanday yordam beray?</p></div>';
 }
 
 function voice(){
  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!Speech){alert('Ovozli yozish brauzeringizda ishlamaydi.');return;}
+ if(!Speech){alert("Ovozli yozish brauzeringizda ishlamaydi.");return;}
  const rec=new Speech();
- rec.lang='uz-UZ';
+ rec.lang="uz-UZ";
  rec.onresult=e=>{
- document.getElementById('msg').value=e.results[0][0].transcript;
+ document.getElementById("msg").value=e.results[0][0].transcript;
  };
  rec.start();
 }
 
-document.getElementById('msg').addEventListener('keydown',e=>{
- if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}
+document.getElementById("msg").addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}
 });
 </script>
 </body>
