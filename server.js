@@ -5,22 +5,88 @@ const cors = require("cors");
 
 const app = express();
 
-app.use(cors({
-  origin: [
-    "https://airm25046-oss.github.io",
-    "https://pczona-ai.onrender.com"
-  ]
-}));
+app.use(cors());
+app.use(express.json());
+app.use(express.static("."));
 
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 }
 });
 
+// PCzona kanallari
+const CHANNELS = [
+  {
+    name: "Telegram",
+    url: "https://t.me/pczona_off"
+  },
+  {
+    name: "YouTube",
+    url: "https://www.youtube.com/@PCzona_off"
+  },
+  {
+    name: "Instagram",
+    url: "https://www.instagram.com/pczona_off"
+  }
+];
+
+// Kanallar ro'yxati
+app.get("/api/channels", (req, res) => {
+  res.json(CHANNELS);
+});
+
+// Telegram obunasini tekshirish
+app.get("/api/check-subscription", async (req, res) => {
+  try {
+    const userId = req.query.userId;
+    const token = process.env.BOT_TOKEN;
+
+    if (!userId || !token) {
+      return res.status(400).json({
+        subscribed: false,
+        error: "Telegram ma'lumotlari topilmadi"
+      });
+    }
+
+    const response = await fetch(
+      `https://api.telegram.org/bot${token}/getChatMember?chat_id=@pczona_off&user_id=${userId}`
+    );
+
+    const data = await response.json();
+
+    const subscribed =
+      data.ok &&
+      ["creator", "administrator", "member"].includes(
+        data.result.status
+      );
+
+    res.json({
+      subscribed,
+      telegram: subscribed,
+      youtube: null,
+      instagram: null,
+      message: subscribed
+        ? "Telegram obunasi tasdiqlandi"
+        : "Telegram kanaliga obuna bo'ling"
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      subscribed: false,
+      error: error.message
+    });
+  }
+});
+
+// AI chatbot
 app.post("/api/chat", upload.single("image"), async (req, res) => {
   try {
-    if (!process.env.OPENAI_API_KEY) {
-      return res.status(500).json({reply:"AI API kaliti ulanmagan."});
+    const apiKey = process.env.OPENAI_API_KEY;
+
+    if (!apiKey) {
+      return res.status(500).json({
+        reply: "OPENAI_API_KEY ulanmagan!"
+      });
     }
 
     const content = [{
@@ -30,6 +96,7 @@ app.post("/api/chat", upload.single("image"), async (req, res) => {
 
     if (req.file) {
       const base64 = req.file.buffer.toString("base64");
+
       content.push({
         type: "image_url",
         image_url: {
@@ -43,17 +110,20 @@ app.post("/api/chat", upload.single("image"), async (req, res) => {
       {
         method: "POST",
         headers: {
-          "Authorization": `Bearer ${process.env.OPENAI_API_KEY}`,
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${apiKey}`
         },
         body: JSON.stringify({
           model: "gpt-4o-mini",
           messages: [
             {
               role: "system",
-              content: "Sen PCzona AI yordamchisisan. O'zbek tilida aniq, foydali va do'stona javob ber."
+              content: "Sen PCzona AI yordamchisisan. O'zbek tilida aniq va do'stona javob ber."
             },
-            { role: "user", content }
+            {
+              role: "user",
+              content
+            }
           ]
         })
       }
@@ -62,7 +132,7 @@ app.post("/api/chat", upload.single("image"), async (req, res) => {
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error?.message || "AI xatosi");
+      throw new Error(data.error?.message || "AI API xatosi");
     }
 
     res.json({
@@ -70,8 +140,15 @@ app.post("/api/chat", upload.single("image"), async (req, res) => {
     });
 
   } catch (error) {
-    res.status(500).json({reply: "Xatolik: " + error.message});
+    console.error(error);
+    res.status(500).json({
+      reply: "Xatolik: " + error.message
+    });
   }
 });
 
-app.listen(process.env.PORT || 3000);
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+  console.log("PCzona-AI ishga tushdi!");
+});
