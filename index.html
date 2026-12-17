@@ -3,161 +3,99 @@
 <html lang="uz">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PCzona AI</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#0b1020;color:white;
- font-family:Arial,sans-serif;height:100vh;
- display:flex;overflow:hidden
-}
-.sidebar{
- width:260px;background:#11182b;padding:20px;
- display:flex;flex-direction:column;gap:15px
-}
-.logo{font-size:25px;font-weight:bold;color:#70a5ff}
-button{
- border:0;border-radius:12px;padding:13px;
- cursor:pointer;font-size:15px
-}
+body{margin:0;background:#0b1020;color:white;font-family:Arial;height:100vh;display:flex;overflow:hidden}
+.sidebar{width:250px;background:#11182b;padding:20px;display:flex;flex-direction:column;gap:14px}
+.logo{font-size:24px;font-weight:bold;color:#70a5ff}
+button{border:0;border-radius:12px;padding:13px;cursor:pointer;font-size:15px}
 .new{background:#26385d;color:white}
-.social{background:#1b2740;color:white;text-decoration:none;
- padding:12px;border-radius:10px;display:block}
+.social{background:#1b2740;color:white;text-decoration:none;padding:12px;border-radius:10px}
 .main{flex:1;display:flex;flex-direction:column;min-width:0}
 .header{padding:18px 22px;border-bottom:1px solid #26314b;font-weight:bold}
-.chat{
- flex:1;overflow-y:auto;padding:25px;
- display:flex;flex-direction:column;gap:15px
-}
-.message{
- max-width:80%;padding:14px 17px;border-radius:16px;
- line-height:1.5;white-space:pre-wrap
-}
+.chat{flex:1;overflow-y:auto;padding:25px;display:flex;flex-direction:column;gap:15px}
+.message{max-width:85%;padding:14px 17px;border-radius:16px;line-height:1.5;white-space:pre-wrap}
 .bot{background:#1b2945;align-self:flex-start}
 .user{background:#315fba;align-self:flex-end}
 .welcome{text-align:center;margin:auto;color:#b9c9e8}
 .welcome h1{font-size:32px;color:white}
-.bottom{padding:15px 20px 22px;border-top:1px solid #26314b}
-.inputbox{
- display:flex;gap:10px;background:#18233b;
- padding:8px;border-radius:15px
-}
-input{
- flex:1;min-width:0;background:transparent;border:0;
- outline:0;color:white;padding:12px;font-size:16px
-}
+.bottom{padding:15px 20px;border-top:1px solid #26314b}
+.inputbox{display:flex;gap:10px;background:#18233b;padding:8px;border-radius:15px}
+input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;padding:12px;font-size:16px}
 .send{background:#4385ff;color:white;font-weight:bold}
+.send:disabled{opacity:.5}
 .note{text-align:center;color:#8493b2;font-size:12px;margin-top:10px}
-@media(max-width:650px){
- .sidebar{width:75px;padding:10px;align-items:center}
- .sidebar .social,.sidebar .subtext{display:none}
- .logo{font-size:17px}
- .new{font-size:12px;padding:10px 5px}
- .chat{padding:15px}
-}
+@media(max-width:650px){.sidebar{width:75px;padding:10px}.sidebar .social,.sidebar p{display:none}.logo{font-size:15px}.chat{padding:15px}}
 </style>
 </head>
 <body>
-
 <aside class="sidebar">
- <div class="logo">✦ PCzona AI</div>
- <button class="new" onclick="newChat()">＋ Yangi chat</button>
- <p class="subtext">Bizning sahifalarimiz</p>
- <a class="social" href="https://t.me/pczona_off" target="_blank">✈️ Telegram</a>
- <a class="social" href="https://www.instagram.com/pczona_off" target="_blank">📷 Instagram</a>
- <a class="social" href="https://www.youtube.com/@PCzona_off" target="_blank">▶️ YouTube</a>
- <button class="new" onclick="document.getElementById('subscription').style.display='block'">⭐ Obunani tekshirish</button>
- <div id="subscription" style="display:none;color:#aebfe0;font-size:13px">
-   Kanallarimizga tashrif buyuring! ❤️
- </div>
+<div class="logo">✦ PCzona AI</div>
+<button class="new" onclick="newChat()">＋ Yangi chat</button>
+<p>Bizning sahifalarimiz</p>
+<a class="social" href="https://t.me/pczona_off">✈️ Telegram</a>
+<a class="social" href="https://www.instagram.com/pczona_off">📷 Instagram</a>
+<a class="social" href="https://www.youtube.com/@PCzona_off">▶️ YouTube</a>
+<button class="new" onclick="alert('Kanallarga obuna bo‘ling!')">⭐ Obunani tekshirish</button>
 </aside>
-
 <main class="main">
- <div class="header">✦ PCzona AI <span style="float:right;color:#6da4ff">v1.0</span></div>
-
- <div class="chat" id="chat">
-  <div class="welcome" id="welcome">
-   <h1>Salom! 👋</h1>
-   <p>Men PCzona AI. Sizga qanday yordam beray?</p>
-   <p>🤖 Aqlli yordamchi</p>
-  </div>
- </div>
-
- <div class="bottom">
-  <div class="inputbox">
-   <input id="message" placeholder="Xabaringizni yozing..." autocomplete="off">
-   <button class="send" id="send" onclick="sendMessage()">➤</button>
-  </div>
-  <div class="note">PCzona AI xato qilishi mumkin.</div>
- </div>
+<div class="header">✦ PCzona AI <span style="float:right;color:#6da4ff">v1.0</span></div>
+<div class="chat" id="chat">
+<div class="welcome" id="welcome"><h1>Salom! 👋</h1><p>Men PCzona AI. Sizga qanday yordam beray?</p><p>🤖 Aqlli yordamchi</p></div>
+</div>
+<div class="bottom">
+<div class="inputbox">
+<input id="message" placeholder="Xabaringizni yozing..." autocomplete="off">
+<button class="send" id="send" onclick="sendMessage()">➤</button>
+</div>
+<div class="note">PCzona AI xato qilishi mumkin.</div>
+</div>
 </main>
-
 <script>
 const chat=document.getElementById("chat");
 const input=document.getElementById("message");
 const sendBtn=document.getElementById("send");
 
 function addMessage(text,type){
- const welcome=document.getElementById("welcome");
- if(welcome) welcome.remove();
-
- const div=document.createElement("div");
- div.className="message "+type;
- div.textContent=text;
- chat.appendChild(div);
- chat.scrollTop=chat.scrollHeight;
- return div;
+const welcome=document.getElementById("welcome");
+if(welcome)welcome.remove();
+const div=document.createElement("div");
+div.className="message "+type;
+div.textContent=text;
+chat.appendChild(div);
+chat.scrollTop=chat.scrollHeight;
+return div;
 }
 
 function newChat(){
- chat.innerHTML=`
- <div class="welcome" id="welcome">
- <h1>Salom! 👋</h1>
- <p>Men PCzona AI. Sizga qanday yordam beray?</p>
- <p>🤖 Aqlli yordamchi</p>
- </div>`;
- input.value="";
+chat.innerHTML='<div class="welcome" id="welcome"><h1>Salom! 👋</h1><p>Men PCzona AI. Sizga qanday yordam beray?</p></div>';
+input.value="";
 }
 
 async function sendMessage(){
- const content=input.value.trim();
- if(!content)return;
-
- addMessage(content,"user");
- input.value="";
- sendBtn.disabled=true;
-
- const loading=addMessage("Javob tayyorlanmoqda...","bot");
-
- try{
-  const formData=new FormData();
-  formData.append("content",content);
-
-  const response=await fetch("/api/chat",{
-   method:"POST",
-   body:formData
-  });
-
-  const data=await response.json();
-
-  if(!response.ok){
-   throw new Error(data.error || data.message || "Server xatosi");
-  }
-
-  loading.textContent=data.reply || data.message || "AI javob qaytarmadi.";
- }catch(error){
-  loading.textContent="Xatolik: "+error.message;
- }
- finally{
-  sendBtn.disabled=false;
-  chat.scrollTop=chat.scrollHeight;
- }
+const content=input.value.trim();
+if(!content)return;
+addMessage(content,"user");
+input.value="";
+sendBtn.disabled=true;
+const loading=addMessage("Javob tayyorlanmoqda...","bot");
+try{
+const formData=new FormData();
+formData.append("message",content);
+const response=await fetch("/api/chat",{method:"POST",body:formData});
+const data=await response.json();
+if(!response.ok)throw new Error(data.reply||data.error||"Server xatosi");
+loading.textContent=data.reply||"AI javob bermadi.";
+}catch(error){
+loading.textContent="Xatolik: "+error.message;
+}finally{
+sendBtn.disabled=false;
+chat.scrollTop=chat.scrollHeight;
 }
-
-input.addEventListener("keydown",function(e){
- if(e.key==="Enter")sendMessage();
-});
+}
+input.addEventListener("keydown",e=>{if(e.key==="Enter")sendMessage()});
 </script>
 </body>
 </html>
