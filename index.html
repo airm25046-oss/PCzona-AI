@@ -5,7 +5,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080d19">
-<title>PCzona AI</title>
+
+<!-- Google Search Console tasdiqlash -->
+<meta name="google-site-verification" content="l-LscD6PqSys0M3IxYfMZgkhmXULSlHpisoHxwjZ0vw">
+
+<!-- Google qidiruvi uchun -->
+<title>PCzona AI — Aqlli sun'iy intellekt yordamchisi</title>
+<meta name="description" content="PCzona AI — savollarga javob beruvchi, rasm va fayllar bilan ishlashga mo‘ljallangan sun’iy intellekt yordamchisi.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://pczona-ai-1.onrender.com/">
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#080d19;color:white;font-family:Arial,sans-serif}
@@ -21,7 +30,7 @@ main{max-width:850px;margin:auto;height:calc(100dvh - 65px);display:flex;flex-di
 .msg{padding:13px 16px;border-radius:16px;margin:12px 0;max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
 .user{background:#244879;margin-left:auto}
 .ai{background:#17243a;margin-right:auto}
-.ai img,.user img{max-width:100%;max-height:260px;border-radius:12px;display:block;margin-top:10px}
+.msg img,.msg video{max-width:100%;max-height:260px;border-radius:12px;display:block;margin-top:10px}
 .bar{background:#121e31;border:1px solid #34445e;border-radius:18px;padding:10px}
 #message{width:100%;background:transparent;color:white;border:0;outline:none;resize:none;font-size:16px;padding:10px}
 .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -32,7 +41,7 @@ main{max-width:850px;margin:auto;height:calc(100dvh - 65px);display:flex;flex-di
 .small{font-size:12px;color:#8797b2;text-align:center;margin-top:10px}
 </style>
 </head>
- <meta name="google-site-verification" content="l-LscD6PqSys0M3IxYfMZgkhmXULSlHpisoHxwjZ0vw" />
+
 <body>
 <header>
  <div class="logo">🤖 PCzona AI</div>
@@ -46,7 +55,9 @@ main{max-width:850px;margin:auto;height:calc(100dvh - 65px);display:flex;flex-di
    <p>Men PCzona AI yordamchisiman. Nima qilamiz? 🚀</p>
   </div>
  </div>
+
  <div id="status">🟢 PCzona AI tayyor</div>
+
  <div class="bar">
   <textarea id="message" rows="2" placeholder="Xabaringizni yozing... ✍️"></textarea>
   <div class="tools">
@@ -70,8 +81,6 @@ const input=document.getElementById('message');
 const statusBox=document.getElementById('status');
 let selectedFiles=[];
 let lastAnswer='';
-let recording=null;
-let audioChunks=[];
 
 function status(t){statusBox.textContent=t}
 
@@ -79,6 +88,7 @@ function addMessage(text,type,files=[]){
  const div=document.createElement('div');
  div.className='msg '+type;
  div.textContent=text;
+
  files.forEach(file=>{
   const url=URL.createObjectURL(file);
   if(file.type.startsWith('image/')){
@@ -87,11 +97,12 @@ function addMessage(text,type,files=[]){
    div.appendChild(img);
   }else if(file.type.startsWith('video/')){
    const video=document.createElement('video');
-   video.src=url;video.controls=true;
-   video.style.maxWidth='100%';
+   video.src=url;
+   video.controls=true;
    div.appendChild(video);
   }
  });
+
  chat.appendChild(div);
  chat.scrollTop=chat.scrollHeight;
  return div;
@@ -106,13 +117,15 @@ function addFiles(e){
 async function sendMessage(){
  const text=input.value.trim();
  if(!text&&!selectedFiles.length)return;
+
  const files=[...selectedFiles];
  selectedFiles=[];
- addMessage(text||'📎 Fayl yuborildi', 'user',files);
+
+ addMessage(text||'📎 Fayl yuborildi','user',files);
  input.value='';
  document.getElementById('welcome')?.remove();
 
- const loading=addMessage('🤔 Javob tayyorlanmoqda...', 'ai');
+ const loading=addMessage('🤔 Javob tayyorlanmoqda...','ai');
  status('⏳ AI ishlayapti...');
 
  try{
@@ -138,12 +151,16 @@ async function sendMessage(){
   loading.textContent='⚠️ Xatolik: '+error.message;
   status('🔴 AI serverini tekshiring');
  }
+
  chat.scrollTop=chat.scrollHeight;
 }
 
 function newChat(){
  chat.innerHTML='<div class="welcome" id="welcome"><h1>Yangi suhbat! 👋</h1><p>Qanday yordam beray? 🚀</p></div>';
  lastAnswer='';
+ selectedFiles=[];
+ input.value='';
+ status('🟢 Yangi suhbat tayyor');
 }
 
 function speakLast(){
@@ -158,6 +175,7 @@ function speakLast(){
 function startVoice(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){status('⚠️ Brauzer ovozli yozishni qo‘llamaydi');return}
+
  const rec=new SR();
  rec.lang='uz-UZ';
  rec.onstart=()=>status('🎙️ Gapiring...');
@@ -169,13 +187,13 @@ function startVoice(){
  rec.start();
 }
 
-async function makeImage(){
+function makeImage(){
  input.value='🎨 Rasm yarat: ';
  input.focus();
- status('Rasm yaratish uchun tavsif yozib yuboring. Backend API kerak.');
+ status('Rasm yaratish uchun tavsif yozing. Rasm API backendda sozlanishi kerak.');
 }
 
-async function makeVideo(){
+function makeVideo(){
  input.value='🎬 Video yarat: ';
  input.focus();
  status('Video yaratish uchun tavsif yozing. Video API backendda sozlanishi kerak.');
@@ -183,7 +201,8 @@ async function makeVideo(){
 
 input.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&!e.shiftKey){
-  e.preventDefault();sendMessage();
+  e.preventDefault();
+  sendMessage();
  }
 });
 
