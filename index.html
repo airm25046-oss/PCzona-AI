@@ -7,303 +7,153 @@
 <title>PCzona AI</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#212121;color:#eee;font-family:Arial;display:flex;height:100vh}
-aside{width:245px;background:#171717;padding:18px;display:flex;flex-direction:column;gap:14px}
-.logo{font-size:24px;font-weight:bold;margin:10px 0 20px}
-button{background:#303030;color:white;border:0;padding:11px;border-radius:10px;cursor:pointer}
-button:hover{background:#484848}
-main{flex:1;display:flex;flex-direction:column;min-width:0}
-header{padding:17px;border-bottom:1px solid #383838;font-weight:bold}
-#login{margin:auto;text-align:center;padding:25px}
-#login button{background:white;color:#111;font-weight:bold;padding:14px 20px}
-#app{display:none;flex:1;min-height:0;flex-direction:column}
-#chat{flex:1;overflow-y:auto;padding:25px 5%;display:flex;flex-direction:column;gap:20px}
-.msg{max-width:850px;width:100%;margin:0 auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
-.user{background:#303030;padding:13px 17px;border-radius:18px;width:fit-content;max-width:80%;margin-left:auto}
-.answer{padding:5px 0}
-.tools{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.tools button{font-size:13px}
-.composer{padding:14px 5% 20px}
-.inputbox{max-width:850px;margin:auto;background:#303030;border:1px solid #555;border-radius:18px;display:flex;gap:7px;align-items:center;padding:8px}
-textarea{flex:1;min-width:0;resize:none;background:transparent;color:white;border:0;outline:0;padding:10px;font-size:16px}
-#image{display:none}
-#preview{display:none;max-width:100px;max-height:100px;margin:8px auto}
-#admin{display:none;padding:15px;overflow:auto}
-#admin table{width:100%;text-align:left}
-.muted{color:#999;font-size:13px}
-@media(max-width:650px){aside{display:none}#chat{padding:18px 13px}.composer{padding:10px}}
+body{margin:0;background:#212121;color:white;font-family:Arial,sans-serif;height:100vh;display:flex}
+.sidebar{width:250px;background:#171717;padding:18px;display:flex;flex-direction:column;gap:15px}
+.logo{font-size:23px;font-weight:bold;color:white}
+.new{background:#292929;border:1px solid #444;padding:13px;border-radius:10px;color:white;cursor:pointer;text-align:left}
+.version{margin-top:auto;color:#999;font-size:13px}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.top{padding:17px 22px;border-bottom:1px solid #383838;font-weight:bold}
+.chat{flex:1;overflow-y:auto;padding:25px 15px 130px}
+.welcome{text-align:center;margin:15vh auto 0;max-width:550px}
+.welcome h1{font-size:30px}
+.message{max-width:760px;margin:20px auto;padding:15px 18px;border-radius:15px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.user{background:#343434}
+.ai{background:#292929}
+.bottom{position:fixed;bottom:0;left:250px;right:0;padding:15px 20px 10px;background:linear-gradient(transparent,#212121 15%)}
+.inputbox{max-width:800px;margin:auto;background:#303030;border:1px solid #555;border-radius:25px;padding:10px;display:flex;align-items:center;gap:8px}
+textarea{flex:1;background:transparent;color:white;border:0;outline:none;resize:none;font-size:16px;padding:10px;max-height:130px}
+.action{background:#444;border:0;color:white;border-radius:50%;width:42px;height:42px;font-size:19px;cursor:pointer}
+.send{background:white;color:black}
+.note{text-align:center;color:#999;font-size:11px;margin-top:9px}
+button:disabled{opacity:.5}
+@media(max-width:600px){.sidebar{width:65px;padding:10px}.logo{font-size:12px}.new{font-size:0;text-align:center;padding:12px}.version{display:none}.bottom{left:65px;padding:10px}.welcome h1{font-size:24px}.chat{padding:15px 8px 120px}}
 </style>
 </head>
 <body>
-<aside>
- <div class="logo">🤖 PCzona AI</div>
- <button onclick="newChat()">＋ Yangi chat</button>
- <button onclick="showAdmin()">👑 Admin panel</button>
- <div class="muted" style="margin-top:auto">PCzona AI ham xato qilishi mumkin.</div>
+
+<aside class="sidebar">
+  <div class="logo">🤖 PCzona AI</div>
+  <button class="new" onclick="newChat()">＋ Yangi chat</button>
+  <div class="version">PCzona AI v3.0<br>👑 Aqlli yordamchi</div>
 </aside>
 
-<main>
-<header>🤖 PCzona AI <span class="muted">v2.0</span></header>
-
-<section id="login">
- <h1>PCzona AI ga xush kelibsiz! 👋</h1>
- <p>Davom etish uchun Google akkauntingiz bilan kiring.</p>
- <button onclick="login()">🔐 Google bilan kirish</button>
- <p class="muted" id="loginStatus"></p>
-</section>
-
-<section id="app">
- <div id="chat">
-  <div class="msg" style="text-align:center;margin:auto">
-   <h2>Salom! 👋</h2>
-   Men PCzona AI. Sizga qanday yordam beray?
+<main class="main">
+  <div class="top">🤖 PCzona AI</div>
+  <div class="chat" id="chat">
+    <div class="welcome" id="welcome">
+      <h1>PCzona AI ga xush kelibsiz! 👋</h1>
+      <p>Men sizning aqlli yordamchingizman. Nima haqida suhbatlashamiz?</p>
+    </div>
   </div>
- </div>
- <img id="preview">
- <div class="composer">
-  <div class="inputbox">
-   <button onclick="document.getElementById('image').click()">＋</button>
-   <input type="file" id="image" accept="image/*">
-   <textarea id="message" rows="1" placeholder="Xabar yozing..."></textarea>
-   <button onclick="voiceInput()" title="Gapirish">🎙️</button>
-   <button onclick="send()" title="Yuborish">➤</button>
+  <div class="bottom">
+    <div class="inputbox">
+      <textarea id="message" rows="1" placeholder="PCzona AI ga xabar yozing..."></textarea>
+      <button class="action" onclick="voiceInput()" title="Ovozli yozish">🎙️</button>
+      <button class="action send" id="send" onclick="sendMessage()">➤</button>
+    </div>
+    <div class="note">PCzona AI xato qilishi mumkin.</div>
   </div>
-  <div class="muted" style="text-align:center;margin-top:8px">PCzona AI ham xato qilishi mumkin.</div>
- </div>
-</section>
-
-<section id="admin">
- <h2>👑 Foydalanuvchilar</h2>
- <button onclick="loadUsers()">Yangilash</button>
- <div id="users"></div>
-</section>
 </main>
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
-import {
- getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut
-} from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
-
-const firebaseConfig = {
- apiKey: "FIREBASE_API_KEY",
- authDomain: "FIREBASE_PROJECT_ID.firebaseapp.com",
- projectId: "FIREBASE_PROJECT_ID",
- appId: "FIREBASE_APP_ID"
-};
-
-const firebaseApp = initializeApp(firebaseConfig);
-const auth = getAuth(firebaseApp);
-const provider = new GoogleAuthProvider();
-
-let currentUser = null;
-let selectedImage = null;
+<script>
+let history = [];
 let busy = false;
 
 const chat = document.getElementById("chat");
 const input = document.getElementById("message");
+const send = document.getElementById("send");
 
-window.login = async () => {
- try {
-  await signInWithPopup(auth, provider);
- } catch(e) {
-  document.getElementById("loginStatus").textContent =
-   "Kirish xatosi: " + e.message;
- }
-};
-
-onAuthStateChanged(auth, async user => {
- currentUser = user;
- document.getElementById("login").style.display = user ? "none" : "block";
- document.getElementById("app").style.display = user ? "flex" : "none";
- document.getElementById("admin").style.display = "none";
- if(user) await loadHistory();
-});
-
-async function getToken(){
- if(!currentUser) throw new Error("Avval Google bilan kiring.");
- return await currentUser.getIdToken();
+function addMessage(text, type) {
+  document.getElementById("welcome")?.remove();
+  const div = document.createElement("div");
+  div.className = "message " + type;
+  div.textContent = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
 }
 
-document.getElementById("image").addEventListener("change", e => {
- const file=e.target.files[0];
- if(!file)return;
- if(!file.type.startsWith("image/"))return alert("Rasm tanlang.");
- selectedImage=file;
- const preview=document.getElementById("preview");
- preview.src=URL.createObjectURL(file);
- preview.style.display="block";
-});
-
-function addMessage(text, role){
- const div=document.createElement("div");
- div.className="msg "+(role==="user"?"user":"answer");
- div.textContent=text;
- chat.appendChild(div);
- chat.scrollTop=chat.scrollHeight;
- return div;
+function newChat() {
+  history = [];
+  chat.innerHTML = `
+    <div class="welcome" id="welcome">
+      <h1>Yangi suhbat! 👋</h1>
+      <p>Qanday yordam beray?</p>
+    </div>`;
 }
 
-function addAnswer(text){
- const div=addMessage(text,"assistant");
- const tools=document.createElement("div");
- tools.className="tools";
+async function sendMessage() {
+  const text = input.value.trim();
+  if (!text || busy) return;
 
- const speak=document.createElement("button");
- speak.textContent="🔊 O‘qib ber";
- speak.onclick=()=>{
-  speechSynthesis.cancel();
-  // Emoji, URL va kod belgilarini ovozdan olib tashlash.
-  let clean=text
-   .replace(/```[\s\S]*?```/g," Kod berildi. ")
-   .replace(/https?:\/\/\S+/g,"havola")
-   .replace(/[\p{Extended_Pictographic}\p{Emoji_Component}]/gu," ")
-   .replace(/[*_#`~]/g," ")
-   .replace(/\s+/g," ").trim();
+  busy = true;
+  send.disabled = true;
+  input.value = "";
 
-  const utterance=new SpeechSynthesisUtterance(clean);
-  utterance.lang="uz-UZ";
-  utterance.rate=0.9;
-  const voices=speechSynthesis.getVoices();
-  const voice=voices.find(v=>v.lang.toLowerCase().startsWith("uz"))
-    ||voices.find(v=>v.lang.toLowerCase().startsWith("tr"));
-  if(voice)utterance.voice=voice;
-  speechSynthesis.speak(utterance);
- };
+  addMessage(text, "user");
+  const oldHistory = [...history];
 
- const copy=document.createElement("button");
- copy.textContent="📋 Nusxa";
- copy.onclick=()=>navigator.clipboard.writeText(text);
+  const loading = document.createElement("div");
+  loading.className = "message ai";
+  loading.textContent = "PCzona AI yozmoqda... ⏳";
+  chat.appendChild(loading);
 
- tools.append(speak,copy);
- div.appendChild(tools);
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        message: text,
+        history: oldHistory
+      })
+    });
 
- const match=text.match(/```html\s*([\s\S]*?)```/i);
- if(match){
-  const run=document.createElement("button");
-  run.textContent="🎮 O‘yinni ishga tushirish";
-  tools.appendChild(run);
-  const frame=document.createElement("iframe");
-  frame.style.cssText="width:100%;height:350px;background:white;border:0;border-radius:12px;display:none;margin-top:12px";
-  frame.sandbox="allow-scripts";
-  run.onclick=()=>{
-   frame.srcdoc=match[1];
-   frame.style.display="block";
-  };
-  div.appendChild(frame);
- }
- chat.scrollTop=chat.scrollHeight;
-}
+    const data = await response.json();
+    loading.remove();
 
-window.send=async()=>{
- const message=input.value.trim();
- if(busy||(!message&&!selectedImage))return;
- busy=true;
- addMessage(message||"Rasmni tahlil qilib ber.","user");
- input.value="";
+    if (!response.ok) throw new Error(data.error || "Xatolik");
 
- const form=new FormData();
- form.append("message",message);
- if(selectedImage)form.append("image",selectedImage);
+    addMessage(data.reply, "ai");
 
- selectedImage=null;
- document.getElementById("image").value="";
- document.getElementById("preview").style.display="none";
-
- const loading=addMessage("⏳ Javob tayyorlanmoqda...","assistant");
-
- try{
-  const token=await getToken();
-  const response=await fetch("/api/chat",{
-   method:"POST",
-   headers:{Authorization:"Bearer "+token},
-   body:form
-  });
-  const data=await response.json();
-  loading.remove();
-  addAnswer(data.reply||data.error||"Javob kelmadi.");
- }catch(e){
-  loading.remove();
-  addAnswer("⚠️ Xatolik: "+e.message);
- }
- busy=false;
-};
-
-async function loadHistory(){
- try{
-  const token=await getToken();
-  const r=await fetch("/api/history",{headers:{Authorization:"Bearer "+token}});
-  const messages=await r.json();
-  chat.innerHTML="";
-  if(!messages.length){
-   addMessage("Salom! 👋 Men PCzona AI. Sizga qanday yordam beray?","assistant");
-  }else{
-   messages.forEach(m=>{
-    if(m.role==="user")addMessage(m.content,"user");
-    else addAnswer(m.content);
-   });
+    history.push(
+      {role:"user",content:text},
+      {role:"assistant",content:data.reply}
+    );
+  } catch(error) {
+    loading.remove();
+    addMessage("Xatolik: " + error.message, "ai");
   }
- }catch(e){console.log(e)}
+
+  busy = false;
+  send.disabled = false;
+  input.focus();
 }
 
-window.newChat=()=>{
- chat.innerHTML="";
- addMessage("Yangi suhbat boshlandi! 😊","assistant");
-};
-
-window.voiceInput=()=>{
- const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SpeechRecognition){
-  alert("Bu brauzer ovoz orqali yozishni qo‘llab-quvvatlamaydi.");
-  return;
- }
- const recognition=new SpeechRecognition();
- recognition.lang="uz-UZ";
- recognition.interimResults=false;
- recognition.onresult=e=>{
-  input.value=e.results[0][0].transcript;
- };
- recognition.onerror=()=>alert("Mikrofon ishlamadi. Ruxsatni tekshiring.");
- recognition.start();
-};
-
-window.showAdmin=()=>{
- document.getElementById("app").style.display="none";
- document.getElementById("login").style.display="none";
- document.getElementById("admin").style.display="block";
- window.loadUsers();
-};
-
-window.loadUsers=async()=>{
- const area=document.getElementById("users");
- area.textContent="Yuklanmoqda...";
- try{
-  const token=await getToken();
-  const r=await fetch("/api/admin/users",{headers:{Authorization:"Bearer "+token}});
-  const data=await r.json();
-  if(!r.ok)throw new Error(data.error||"Ruxsat yo‘q");
-  area.innerHTML="";
-  const table=document.createElement("table");
-  table.innerHTML="<tr><th>Ism</th><th>Email</th><th>Oxirgi faollik</th></tr>";
-  data.forEach(u=>{
-   const tr=document.createElement("tr");
-   [u.name,u.email,u.lastSeen].forEach(value=>{
-    const td=document.createElement("td");
-    td.textContent=value||"";
-    tr.appendChild(td);
-   });
-   table.appendChild(tr);
-  });
-  area.appendChild(table);
- }catch(e){area.textContent=e.message}
-};
-
-input.addEventListener("keydown",e=>{
- if(e.key==="Enter"&&!e.shiftKey){
-  e.preventDefault();
-  window.send();
- }
+input.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
 });
+
+function voiceInput() {
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    alert("Ovozli yozish brauzeringizda ishlamaydi. Chrome orqali sinab ko‘ring.");
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = "uz-UZ";
+  recognition.onresult = e => {
+    input.value = e.results[0][0].transcript;
+    input.focus();
+  };
+  recognition.onerror = () => alert("Mikrofon ishlamadi. Ruxsatni tekshiring.");
+  recognition.start();
+}
 </script>
 </body>
 </html>
