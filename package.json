@@ -1,7 +1,7 @@
 
 {
   "name": "pczona-ai",
-  "version": "2.0.0",
+  "version": "9.9.9",
   "description": "PCzona AI assistant",
   "main": "server.js",
   "scripts": {
