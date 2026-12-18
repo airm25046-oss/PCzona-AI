@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PCzona AI Game Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090d18;color:white;font-family:Arial,sans-serif}
+header{padding:18px;background:#111a2d;border-bottom:1px solid #263654}
+h1{margin:0;color:#48baff}
+main{max-width:1100px;margin:auto;padding:18px}
+textarea{width:100%;height:260px;background:#111827;color:#8fffc5;border:1px solid #344766;border-radius:12px;padding:14px;font-size:14px}
+button{border:0;border-radius:9px;padding:12px 17px;margin:5px;background:#1689ed;color:white;font-weight:bold;cursor:pointer}
+button:hover{background:#0867bd}
+#preview{width:100%;height:480px;background:white;border:0;border-radius:12px;margin-top:12px}
+.panel{background:#111a2d;padding:16px;border-radius:14px;margin:15px 0}
+input{padding:12px;border-radius:8px;border:1px solid #344766;background:#0b1220;color:white;width:100%}
+small{color:#9cabc3}
+</style>
+</head>
+<body>
+<header>
+<h1>🎮 PCzona AI Game Studio</h1>
+<small>Brauzer o‘yin yaratish studiyasi</small>
+</header>
+
+<main>
+<div class="panel">
+<h2>🚀 Yangi o‘yin</h2>
+<p>O‘yin nomini yoz:</p>
+<input id="gameName" placeholder="Masalan: PCzona Racing">
+<p>O‘yin kodini shu yerga joyla:</p>
+<textarea id="code" placeholder="Bu yerga AI yaratgan to‘liq HTML o‘yin kodini joylang..."></textarea>
+<button onclick="runGame()">▶ O‘yinni ishga tushirish</button>
+<button onclick="downloadGame()">📥 HTML yuklab olish</button>
+<button onclick="clearGame()">🗑 Tozalash</button>
+</div>
+
+<div class="panel">
+<h2>🕹 O‘yin oynasi</h2>
+<iframe id="preview" title="O‘yin ko‘rinishi" sandbox="allow-scripts"></iframe>
+</div>
+</main>
+
+<script>
+function runGame(){
+ const code=document.getElementById("code").value.trim();
+ if(!code){
+  alert("Avval o‘yin kodini joylang!");
+  return;
+ }
+ document.getElementById("preview").srcdoc=code;
+}
+
+function downloadGame(){
+ const code=document.getElementById("code").value.trim();
+ if(!code){
+  alert("Avval o‘yin kodini joylang!");
+  return;
+ }
+ const blob=new Blob([code],{type:"text/html"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download=(document.getElementById("gameName").value.trim()||"PCzona-Game")+".html";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+function clearGame(){
+ document.getElementById("code").value="";
+ document.getElementById("preview").srcdoc="";
+}
+</script>
+</body>
+</html>
