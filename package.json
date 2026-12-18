@@ -1,16 +1,13 @@
-
 {
   "name": "pczona-ai",
-  "version": "2.0.0",
-  "description": "PCzona AI assistant",
+  "version": "3.0.0",
+  "description": "PCzona AI",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
   },
   "dependencies": {
     "cors": "^2.8.5",
-    "express": "^4.21.2",
-    "firebase-admin": "^13.0.2",
-    "multer": "^1.4.5-lts.1"
+    "express": "^4.21.2"
   }
 }
