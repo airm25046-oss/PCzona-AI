@@ -7,35 +7,54 @@ const app = express();
 
 app.use(cors());
 app.use(express.json({ limit: "20mb" }));
-app.use(express.static("."));
+app.use(express.static(__dirname));
 
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: {
-    fileSize: 10 * 1024 * 1024,
-    files: 5
-  }
+  limits: { fileSize: 10 * 1024 * 1024, files: 5 }
 });
 
-const CHANNELS = [
-  { name: "Telegram", url: "https://t.me/pczona_off" },
-  { name: "YouTube", url: "https://www.youtube.com/@PCzona_off" },
-  { name: "Instagram", url: "https://www.instagram.com/pczona_off" }
-];
+const SYSTEM_PROMPT = `
+Sen PCzona AI aqlli yordamchisisan.
+Doimo foydalanuvchi bilan o'zbek tilida gaplash.
+Har bir gapda mos emoji ishlat, lekin haddan oshirma.
+Har safar salomlashma.
+
+O'YINLAR:
+Foydalanuvchi internetsiz yoki onlayn o'yin so'rasa,
+telefon yoki kompyuteriga mos o'yinlar tavsiya qil.
+O'yin nomi, hajmi, tizim talabi va rasmiy havolasini ber.
+Havolani bilmasang, uni o'ylab topma.
+
+O'YIN YARATISH:
+Foydalanuvchi o'yin so'rasa, to'liq HTML, CSS va JavaScript kodini yoz.
+Kod bitta HTML faylda ishlasin.
+Telefon va kompyuterga mos bo'lsin.
+Boshqaruv tugmalari, boshlash va qayta boshlash funksiyasi bo'lsin.
+Kodning qolgan qismini foydalanuvchiga tashlab ketma.
+
+RASM:
+Yuborilgan rasmni tahlil qil va tushuntir.
+
+JAVOBLAR:
+Aniq, foydali va tushunarli javob ber.
+Haqiqiy video yoki rasm yaratish xizmati ulanmagan bo'lsa, yaratdim deb aytma.
+`;
 
 app.get("/", (req, res) => {
   res.sendFile(__dirname + "/index.html");
 });
 
-app.get("/api/channels", (req, res) => {
-  res.json(CHANNELS);
+app.get("/api/health", (req, res) => {
+  res.json({ status: "ok", name: "PCzona AI" });
 });
 
-app.get("/api/health", (req, res) => {
-  res.json({
-    status: "ok",
-    message: "PCzona AI server ishlayapti!"
-  });
+app.get("/api/channels", (req, res) => {
+  res.json([
+    { name: "Telegram", url: "https://t.me/pczona_off" },
+    { name: "YouTube", url: "https://www.youtube.com/@PCzona_off" },
+    { name: "Instagram", url: "https://www.instagram.com/pczona_off" }
+  ]);
 });
 
 app.post("/api/chat", upload.any(), async (req, res) => {
@@ -44,35 +63,24 @@ app.post("/api/chat", upload.any(), async (req, res) => {
 
     if (!apiKey) {
       return res.status(500).json({
-        reply: "OPENROUTER_API_KEY Render Environment sozlamalarida topilmadi."
+        reply: "OPENROUTER_API_KEY Render sozlamalarida topilmadi."
       });
     }
 
-    const message = req.body.message || "Salom";
-    const files = req.files || [];
-
+    const message = String(req.body.message || "Salom");
     let content = message;
 
-    if (files.length > 0) {
-      const file = files[0];
+    const file = (req.files || []).find(f =>
+      f.mimetype && f.mimetype.startsWith("image/")
+    );
 
-      if (!file.mimetype.startsWith("image/")) {
-        return res.status(400).json({
-          reply: "Hozircha faqat rasm yuborish mumkin."
-        });
-      }
-
-      const base64 = file.buffer.toString("base64");
-
+    if (file) {
       content = [
-        {
-          type: "text",
-          text: message || "Bu rasmni tahlil qilib ber."
-        },
+        { type: "text", text: message || "Rasmni tasvirlab ber." },
         {
           type: "image_url",
           image_url: {
-            url: `data:${file.mimetype};base64,${base64}`
+            url: `data:${file.mimetype};base64,${file.buffer.toString("base64")}`
           }
         }
       ];
@@ -91,49 +99,46 @@ app.post("/api/chat", upload.any(), async (req, res) => {
         body: JSON.stringify({
           model: "openai/gpt-4o-mini",
           messages: [
-            {
-              role: "system",
-              content: "Sen PCzona AI yordamchisisan. Foydalanuvchiga doimo o'zbek tilida aniq, foydali va do'stona javob ber. Har bir javobda vaziyatga mos emoji ishlat."
-            },
-            {
-              role: "user",
-              content: content
-            }
+            { role: "system", content: SYSTEM_PROMPT },
+            { role: "user", content }
           ]
         })
       }
     );
 
-    const data = await response.json();
+    const raw = await response.text();
+    let data;
 
-    if (!response.ok) {
-      console.error("OpenRouter:", data);
-
-      return res.status(response.status).json({
-        reply: data.error?.message || "AI API bilan bog'lanishda xatolik."
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      return res.status(502).json({
+        reply: "AI serveridan noto'g'ri javob keldi."
       });
     }
 
-    res.json({
-      reply:
-        data.choices?.[0]?.message?.content ||
-        "AI javob qaytarmadi."
+    if (!response.ok) {
+      return res.status(response.status).json({
+        reply: data.error?.message || "AI API xatosi."
+      });
+    }
+
+    return res.json({
+      reply: data.choices?.[0]?.message?.content || "Javob olinmadi."
     });
 
   } catch (error) {
-    console.error("Chat xatosi:", error);
-
-    res.status(500).json({
+    console.error(error);
+    return res.status(500).json({
       reply: "Server xatosi: " + error.message
     });
   }
 });
 
 app.use((err, req, res, next) => {
-  console.error("Fayl xatosi:", err);
-
+  console.error(err);
   res.status(400).json({
-    reply: "Fayl yuborishda xatolik: " + err.message
+    reply: "Fayl xatosi: " + err.message
   });
 });
 
